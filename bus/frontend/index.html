@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart University Bus Automation System | UNI-TRANSIT AI</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="landing-container">
+        <div class="glass-card">
+            <!-- Header Section -->
+            <div class="header-section">
+                <div class="date-badge">
+                    <i class="far fa-calendar-alt"></i>
+                    <span id="currentDate"></span>
+                </div>
+                <h1 class="main-title">SMART UNIVERSITY BUS <span>AUTOMATION SYSTEM</span></h1>
+                <p class="subtitle">AI-Assisted Allocation & Verified Boarding Control</p>
+                <div class="ai-badge">
+                    <i class="fas fa-microchip"></i>
+                    <span>UNI-TRANSIT AI</span>
+                </div>
+            </div>
+
+            <!-- Role Selector Buttons -->
+            <div class="role-selector">
+                <button class="role-btn student-btn active" data-role="student">
+                    <i class="fas fa-user-graduate"></i>
+                    <span>STUDENT</span>
+                </button>
+                <button class="role-btn driver-btn" data-role="driver">
+                    <i class="fas fa-truck"></i>
+                    <span>DRIVER</span>
+                </button>
+                <button class="role-btn mto-btn" data-role="mto">
+                    <i class="fas fa-user-tie"></i>
+                    <span>MTO</span>
+                </button>
+            </div>
+
+            <!-- Student Login Form -->
+            <div class="login-form active" id="student-form">
+                <div class="form-header">
+                    <i class="fas fa-user-graduate"></i>
+                    <h2>Student Portal</h2>
+                </div>
+                <form id="studentLoginForm">
+                    <div class="input-group">
+                        <i class="fas fa-id-card"></i>
+                        <input type="text" id="student_id" placeholder="Student ID" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="student_password" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="login-btn">
+                        <span>LOGIN</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </form>
+                <div class="demo-hint">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Demo: STU001 / student123</span>
+                </div>
+            </div>
+
+            <!-- Driver Login Form -->
+            <div class="login-form" id="driver-form">
+                <div class="form-header">
+                    <i class="fas fa-truck"></i>
+                    <h2>Driver Portal</h2>
+                </div>
+                <form id="driverLoginForm">
+                    <div class="input-group">
+                        <i class="fas fa-id-card"></i>
+                        <input type="text" id="driver_id" placeholder="Driver ID" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="driver_password" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="login-btn">
+                        <span>LOGIN</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </form>
+                <div class="demo-hint">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Demo: DRV001 / driver123</span>
+                </div>
+            </div>
+
+            <!-- MTO Login Form -->
+            <div class="login-form" id="mto-form">
+                <div class="form-header">
+                    <i class="fas fa-user-tie"></i>
+                    <h2>MTO Portal</h2>
+                </div>
+                <form id="mtoLoginForm">
+                    <div class="input-group">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="mto_username" placeholder="Username" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="mto_password" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="login-btn">
+                        <span>LOGIN</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </form>
+                <div class="demo-hint">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Demo: mto_admin / mto@123</span>
+                </div>
+            </div>
+
+            <!-- Forgot Password Link -->
+            <div class="footer-links">
+                <a href="#" class="forgot-password" id="forgotPassword">
+                    <i class="fas fa-key"></i>
+                    <span>Forgot Password?</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>© 2026 Smart University Bus System. All rights reserved. | Powered by UNI-TRANSIT AI</p>
+        </div>
+    </div>
+
+    <script src="js/login.js"></script>
+</body>
+</html>

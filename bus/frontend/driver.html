@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Driver Dashboard - UNI-TRANSIT AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; width: 100%; overflow: hidden; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            overflow: hidden;
+        }
+        .navbar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 10px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+        .logo h2 { color: white; font-size: 18px; }
+        .logo span { color: #fbbf24; }
+        .user-info { display: flex; align-items: center; gap: 15px; }
+        .user-info span { color: white; font-size: 13px; }
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            padding: 6px 15px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+        }
+        .dashboard-container {
+            position: fixed;
+            top: 55px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow-y: auto;
+            padding: 15px 25px;
+        }
+        .welcome-header { margin-bottom: 20px; }
+        .welcome-header h1 { color: white; font-size: 22px; }
+        .main-grid { display: flex; gap: 20px; }
+        .card {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+        .card h2 { color: white; font-size: 16px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .card h2 i { color: #fbbf24; }
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        .declare-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #10b981, #14b8a6);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        .route-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+        .student-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        .verify-badge {
+            background: #fbbf24;
+            color: #1a1a2e;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .verify-badge.verified { background: #10b981; color: white; cursor: default; }
+        .swipe-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border: none;
+            border-radius: 10px;
+            color: #1a1a2e;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .no-data {
+            color: rgba(255,255,255,0.5);
+            text-align: center;
+            padding: 20px;
+        }
+        @media (max-width: 900px) { .main-grid { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo"><h2>UNI-TRANSIT <span>AI</span></h2></div>
+        <div class="user-info">
+            <span><i class="fas fa-truck"></i> <span id="driverName">Driver</span></span>
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <div class="welcome-header">
+            <h1>Driver Dashboard</h1>
+            <p><span id="driverIdDisplay"></span> / <span id="currentDate"></span></p>
+        </div>
+
+        <div class="main-grid">
+            <div class="card">
+                <h2><i class="fas fa-clipboard-list"></i> Bus Pre-trip Checklist</h2>
+                <div class="checklist-item"><input type="checkbox" id="fuel"><label>Fuel Level</label></div>
+                <div class="checklist-item"><input type="checkbox" id="brakes"><label>Brakes Check</label></div>
+                <div class="checklist-item"><input type="checkbox" id="lights"><label>Lights Check</label></div>
+                <div class="checklist-item"><input type="checkbox" id="exterior"><label>Exterior Inspection</label></div>
+                <div class="checklist-item"><input type="checkbox" id="interior"><label>Interior Clean</label></div>
+                <button id="declareBtn" class="declare-btn">Declare Readiness</button>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-route"></i> Assigned Route & Load</h2>
+                <div id="assignedInfo">
+                    <div class="route-item"><span class="label">Shift</span><span class="value" id="shiftType">—</span></div>
+                    <div class="route-item"><span class="label">Bus Number</span><span class="value" id="busNumber">—</span></div>
+                    <div class="route-item"><span class="label">Route</span><span class="value" id="routeName">—</span></div>
+                    <div class="route-item"><span class="label">Assigned Students</span><span class="value" id="studentCount">0</span></div>
+                </div>
+                
+                <h2 style="margin-top: 20px;"><i class="fas fa-users"></i> Verified Boarding List</h2>
+                <div id="boardingList"></div>
+                <button id="swipeBtn" class="swipe-btn">Swipe to confirm boarding list</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    let driverId = localStorage.getItem('driverId') || 'DRV001';
+    let driverName = localStorage.getItem('driverName') || 'Driver';
+    
+    const driverRouteMapping = {
+        'DRV001': { route: 'Mukhani', bus: 'UP01A1234' },
+        'DRV002': { route: 'Rampur Road', bus: 'UP01A1235' },
+        'DRV003': { route: 'Nawabi Road', bus: 'UP01A1236' },
+        'DRV004': { route: 'Jolikot', bus: 'UP01A1237' },
+        'DRV005': { route: 'Bhowali', bus: 'UP01A1238' },
+        'DRV006': { route: 'Sattal', bus: 'UP01A1239' }
+    };
+    
+    document.getElementById('driverName').textContent = driverName;
+    document.getElementById('driverIdDisplay').textContent = driverId;
+    
+    function setCurrentDate() {
+        const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', options);
+    }
+    
+    async function loadDriverData() {
+        let driverInfo = driverRouteMapping[driverId];
+        if (!driverInfo) {
+            document.getElementById('boardingList').innerHTML = '<div class="no-data">⚠️ No route assigned to this driver</div>';
+            return;
+        }
+        
+        let driverRoute = driverInfo.route;
+        let driverBus = driverInfo.bus;
+        
+        // Try to fetch from backend first
+        try {
+            const response = await fetch('http://localhost:5000/api/driver/my-boarding-list', {
+                credentials: 'include'
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                
+                if (data.boarding_list && data.boarding_list.length > 0) {
+                    document.getElementById('routeName').textContent = driverRoute;
+                    document.getElementById('busNumber').textContent = driverBus;
+                    document.getElementById('studentCount').textContent = data.boarding_list.length;
+                    
+                    let html = '';
+                    data.boarding_list.forEach(student => {
+                        const isMerged = student.is_merged;
+                        const mergedBadge = isMerged ? `<span style="background:#FF9800; font-size:10px; padding:2px 8px; border-radius:12px; margin-left:8px;">🔀 From ${student.merged_from}</span>` : '';
+                        
+                        html += `
+                            <div class="student-item" data-id="${student.student_id}">
+                                <div>
+                                    <strong>${student.student_name}</strong> ${mergedBadge}<br>
+                                    <small>${student.student_id} | ${student.route_name}</small>
+                                </div>
+                                <span class="verify-badge" onclick="verifyStudent('${student.student_id}')">Verify Boarding</span>
+                            </div>
+                        `;
+                    });
+                    document.getElementById('boardingList').innerHTML = html;
+                    return;
+                }
+            }
+        } catch(e) {
+            console.log('Backend not available, using localStorage');
+        }
+        
+        // Fallback to localStorage
+        let allRequests = JSON.parse(localStorage.getItem('travelRequests') || '[]');
+        let driverBoardingList = JSON.parse(localStorage.getItem('driverBoardingLists') || '[]');
+        
+        let myDispatchedStudents = allRequests.filter(req => 
+            req.route === driverRoute && req.status === 'Dispatched'
+        );
+        
+        let myBoardingStudents = driverBoardingList.filter(s => s.route === driverRoute && !s.verified);
+        
+        let myStudents = [];
+        let seenIds = new Set();
+        
+        myDispatchedStudents.forEach(s => {
+            if (!seenIds.has(s.studentId)) {
+                seenIds.add(s.studentId);
+                myStudents.push({
+                    studentId: s.studentId,
+                    studentName: s.studentName,
+                    route: s.route,
+                    shift: s.shift,
+                    verified: myBoardingStudents.some(b => b.studentId === s.studentId && b.verified)
+                });
+            }
+        });
+        
+        if (myStudents.length > 0) {
+            document.getElementById('shiftType').textContent = myStudents[0].shift || 'Half-Day';
+            document.getElementById('busNumber').textContent = driverBus;
+            document.getElementById('routeName').textContent = driverRoute;
+            document.getElementById('studentCount').textContent = myStudents.length;
+        } else {
+            document.getElementById('shiftType').textContent = '—';
+            document.getElementById('busNumber').textContent = driverBus;
+            document.getElementById('routeName').textContent = driverRoute;
+            document.getElementById('studentCount').textContent = '0';
+        }
+        
+        if (myStudents.length === 0) {
+            document.getElementById('boardingList').innerHTML = '<div class="no-data">🚌 No students assigned yet for ' + driverRoute + ' route</div>';
+        } else {
+            let html = '';
+            myStudents.forEach(student => {
+                html += `
+                    <div class="student-item" data-id="${student.studentId}">
+                        <div>
+                            <strong>${student.studentName}</strong><br>
+                            <small>${student.studentId}</small>
+                        </div>
+                        ${student.verified ? 
+                            '<span class="verify-badge verified">✓ Verified</span>' : 
+                            `<span class="verify-badge" onclick="verifyStudent('${student.studentId}')">Verify Boarding</span>`
+                        }
+                    </div>
+                `;
+            });
+            document.getElementById('boardingList').innerHTML = html;
+        }
+    }
+    
+    window.verifyStudent = function(studentId) {
+        let driverBoardingList = JSON.parse(localStorage.getItem('driverBoardingLists') || '[]');
+        let index = driverBoardingList.findIndex(s => s.studentId === studentId);
+        
+        if (index !== -1) {
+            driverBoardingList[index].verified = true;
+            localStorage.setItem('driverBoardingLists', JSON.stringify(driverBoardingList));
+            loadDriverData();
+            
+            let msgDiv = document.createElement('div');
+            msgDiv.style.cssText = 'position:fixed; bottom:20px; right:20px; background:#10b981; color:white; padding:10px 20px; border-radius:8px; z-index:1000;';
+            msgDiv.innerHTML = `✅ Student ${studentId} verified!`;
+            document.body.appendChild(msgDiv);
+            setTimeout(() => msgDiv.remove(), 2000);
+        }
+    };
+    
+    document.getElementById('swipeBtn').addEventListener('click', () => {
+        let driverInfo = driverRouteMapping[driverId];
+        if (!driverInfo) return;
+        
+        let driverBoardingList = JSON.parse(localStorage.getItem('driverBoardingLists') || '[]');
+        let allRequests = JSON.parse(localStorage.getItem('travelRequests') || '[]');
+        
+        let myStudents = allRequests.filter(req => 
+            req.route === driverInfo.route && req.status === 'Dispatched'
+        );
+        
+        myStudents.forEach(student => {
+            let existingIndex = driverBoardingList.findIndex(s => s.studentId === student.studentId);
+            if (existingIndex !== -1) {
+                driverBoardingList[existingIndex].verified = true;
+            } else {
+                driverBoardingList.push({
+                    studentId: student.studentId,
+                    studentName: student.studentName,
+                    route: student.route,
+                    busNumber: driverInfo.bus,
+                    shift: student.shift,
+                    verified: true
+                });
+            }
+        });
+        
+        localStorage.setItem('driverBoardingLists', JSON.stringify(driverBoardingList));
+        loadDriverData();
+        
+        let swipeBtn = document.getElementById('swipeBtn');
+        swipeBtn.innerHTML = '✅ All Students Verified!';
+        swipeBtn.style.background = '#10b981';
+        swipeBtn.disabled = true;
+        
+        alert('✅ All boarding list confirmed for ' + driverInfo.route + ' route!');
+    });
+    
+    document.getElementById('declareBtn').addEventListener('click', () => {
+        const checks = ['fuel', 'brakes', 'lights', 'exterior', 'interior'];
+        const allChecked = checks.every(c => document.getElementById(c).checked);
+        
+        if (allChecked) {
+            alert('✅ Bus declared READY! Status sent to MTO.');
+        } else {
+            alert('Please complete all checklist items.');
+        }
+    });
+    
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+        window.location.href = 'index.html';
+    });
+    
+    setCurrentDate();
+    loadDriverData();
+    setInterval(loadDriverData, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>MTO Dashboard - UNI-TRANSIT AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin: 0; paddding: 0; box-sizing: border-box; }
+        html, body { height: 100%; width: 100%; overflow: hidden; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            overflow: hidden;
+        }
+        .navbar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 10px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+        .logo h2 { color: white; font-size: 18px; }
+        .logo span { color: #fbbf24; }
+        .user-info { display: flex; align-items: center; gap: 15px; }
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            padding: 6px 15px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+        }
+        .dashboard-container {
+            position: fixed;
+            top: 55px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow-y: auto;
+            padding: 15px 25px;
+        }
+        .page-header { 
+            margin-bottom: 20px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+        }
+        .page-header h1 { color: white; font-size: 24px; }
+        .reset-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        .reset-btn:hover {
+            background: #dc2626;
+            transform: scale(1.02);
+        }
+        .stats-row { display: flex; gap: 15px; margin-bottom: 20px; }
+        .stat-card {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+        .stat-card .stat-value { font-size: 28px; font-weight: 700; color: #fbbf24; }
+        .stat-card .stat-label { font-size: 11px; color: rgba(255, 255, 255, 0.6); }
+        .main-grid { display: flex; gap: 20px; }
+        .left-panel, .right-panel { flex: 1; }
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+        .card h2 { color: white; font-size: 16px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .card h2 i { color: #fbbf24; }
+        .request-item {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .approve-btn {
+            background: linear-gradient(135deg, #10b981, #14b8a6);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .assigned-bus {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .dispatch-btn {
+            width: 100%;
+            padding: 8px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border: none;
+            border-radius: 8px;
+            color: #1a1a2e;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .confirm-dispatch-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #10b981, #14b8a6);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .route-group {
+            background: rgba(251, 191, 36, 0.1);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-left: 3px solid #fbbf24;
+        }
+        .route-title {
+            color: #fbbf24;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .today-date {
+            color: rgba(255,255,255,0.6);
+            font-size: 12px;
+            margin-right: 15px;
+        }
+        @media (max-width: 1000px) { .main-grid { flex-direction: column; } }
+        
+        .merge-btn {
+            margin-top: 10px;
+            padding: 6px 12px;
+            background: #9C27B0;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .merge-panel {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            color: white;
+            animation: slideDown 0.3s ease;
+        }
+        @keyframes slideDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo"><h2>UNI-TRANSIT <span>AI</span></h2></div>
+        <div class="user-info">
+            <span><i class="fas fa-user-tie"></i> MTO Admin</span>
+            <button id="logoutBtn" class="logout-btn">Logout</button>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <div class="page-header">
+            <h1>FLEET AT A GLANCE</h1>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <span class="today-date">📅 <span id="todayDate"></span></span>
+                <button id="resetDayBtn" class="reset-btn">
+                    <i class="fas fa-trash-alt"></i> Reset Day
+                </button>
+            </div>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card"><div class="stat-value" id="pendingCount">0</div><div class="stat-label">Pending Requests</div></div>
+            <div class="stat-card"><div class="stat-value" id="totalStudents">0</div><div class="stat-label">Total Students</div></div>
+            <div class="stat-card"><div class="stat-value" id="dispatchedCount">0</div><div class="stat-label">Dispatched</div></div>
+        </div>
+
+        <div class="main-grid">
+            <div class="left-panel">
+                <div class="card">
+                    <h2><i class="fas fa-users"></i> STUDENT REQUESTS (by Route)</h2>
+                    <div id="requestsList"></div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="card">
+                    <h2><i class="fas fa-microchip"></i> AI ALLOCATION (Route-wise)</h2>
+                    <div id="aiSuggestions"></div>
+                </div>
+                <div class="card">
+                    <h2><i class="fas fa-bus"></i> ASSIGNED BUSES</h2>
+                    <div id="assignedBuses"></div>
+                </div>
+                <button class="confirm-dispatch-btn" id="dispatchAllBtn">🚀 Generate All Verified Lists & Dispatch</button>
+                <div id="message"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // Display today's date
+    document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-US', { 
+        weekday: 'short', 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric' 
+    });
+    
+    // Different buses for different routes
+    const busFleet = [
+        { number: 'UP01A1234', capacity: 15, route: 'Mukhani' },
+        { number: 'UP01A1235', capacity: 18, route: 'Rampur Road' },
+        { number: 'UP01A1236', capacity: 22, route: 'Nawabi Road' },
+        { number: 'UP01A1237', capacity: 25, route: 'Jolikot' },
+        { number: 'UP01A1238', capacity: 28, route: 'Bhowali' },
+        { number: 'UP01A1239', capacity: 15, route: 'Sattal' }
+    ];
+    
+    // Route to bus mapping
+    const routeBusMapping = {
+        'Mukhani': 'UP01A1234',
+        'Rampur Road': 'UP01A1235',
+        'Nawabi Road': 'UP01A1236',
+        'Jolikot': 'UP01A1237',
+        'Bhowali': 'UP01A1238',
+        'Sattal': 'UP01A1239'
+    };
+    
+    // Load data from localStorage - START WITH EMPTY
+    let travelRequests = JSON.parse(localStorage.getItem('travelRequests'));
+    let manualMerges = JSON.parse(localStorage.getItem('manualMerges'));
+    
+    // If empty, initialize as empty array (NO SAMPLE DATA)
+    if (!travelRequests) travelRequests = [];
+    if (!manualMerges) manualMerges = [];
+    
+    function saveToLocalStorage() {
+        localStorage.setItem('travelRequests', JSON.stringify(travelRequests));
+        localStorage.setItem('manualMerges', JSON.stringify(manualMerges));
+    }
+    
+    function showToast(message, type = 'success') {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.style.background = type === 'success' ? '#4CAF50' : type === 'error' ? '#f44336' : '#FF9800';
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+    
+    // RESET DAY FUNCTION - COMPLETELY CLEARS EVERYTHING
+    function resetDay() {
+        if(confirm('⚠️ RESET DAY - This will clear ALL student requests, dispatched buses, and boarding lists.\n\n✅ Students can submit new requests for today.\n\nAre you sure?')) {
+            // Clear all localStorage
+            localStorage.clear();
+            
+            // Reset arrays to EMPTY
+            travelRequests = [];
+            manualMerges = [];
+            
+            // Save empty arrays
+            saveToLocalStorage();
+            
+            // Refresh the dashboard
+            refreshDashboard();
+            
+            // Show success message
+            showToast('✅ New day started! All data cleared. Students can submit new requests.', 'success');
+        }
+    }
+    
+    function refreshDashboard() {
+        let pending = travelRequests.filter(r => r.status === 'Pending');
+        let approved = travelRequests.filter(r => r.status === 'Approved');
+        let dispatched = travelRequests.filter(r => r.status === 'Dispatched');
+        
+        document.getElementById('pendingCount').innerHTML = pending.length;
+        document.getElementById('totalStudents').innerHTML = travelRequests.length;
+        document.getElementById('dispatchedCount').innerHTML = dispatched.length;
+        
+        // Display pending requests grouped by route
+        let pendingByRoute = {};
+        pending.forEach(req => {
+            if (!pendingByRoute[req.route]) pendingByRoute[req.route] = [];
+            pendingByRoute[req.route].push(req);
+        });
+        
+        if (pending.length === 0) {
+            document.getElementById('requestsList').innerHTML = '<p style="color: rgba(255,255,255,0.5);">No pending requests</p>';
+        } else {
+            let html = '';
+            for (let [route, students] of Object.entries(pendingByRoute)) {
+                html += `<div class="route-group">
+                    <div class="route-title">📍 ${route} (${students.length} students)</div>`;
+                students.forEach(req => {
+                    html += `
+                        <div class="request-item">
+                            <div><strong>${req.studentName}</strong> (${req.studentId})</div>
+                            <div style="font-size: 12px;">Shift: ${req.shift}</div>
+                            <button class="approve-btn" onclick="approveRequest('${req.studentId}')">✅ Approve & Assign Bus</button>
+                        </div>
+                    `;
+                });
+                html += `<button class="merge-btn" data-route="${route}">🔀 Merge Students from ${route} into Another Route</button>`;
+                html += `</div>`;
+            }
+            document.getElementById('requestsList').innerHTML = html;
+        }
+        
+        // AI ALLOCATION
+        let activeRequests = [...pending, ...approved];
+        let routeCounts = {};
+        activeRequests.forEach(req => {
+            routeCounts[req.route] = (routeCounts[req.route] || 0) + 1;
+        });
+        
+        if (Object.keys(routeCounts).length === 0) {
+            document.getElementById('aiSuggestions').innerHTML = '<p style="color: rgba(255,255,255,0.5);">Submit requests to see AI allocation</p>';
+        } else {
+            let aiHtml = '';
+            const colors = ['#fbbf24', '#3b82f6', '#10b981', '#ef4444', '#a855f7', '#ec4899'];
+            let idx = 0;
+            
+            for (let [route, count] of Object.entries(routeCounts)) {
+                let assignedBus = routeBusMapping[route] || busFleet[0].number;
+                const mergeInfo = manualMerges.find(m => m.sourceRoute === route);
+                const isMerged = mergeInfo ? `<span style="background:#FF9800; font-size:10px; padding:2px 6px; border-radius:4px; margin-left:8px;">🔀 Merged into ${mergeInfo.targetRoute}</span>` : '';
+                
+                const bus = busFleet.find(b => b.number === assignedBus) || busFleet[0];
+                const efficiency = Math.min(100, Math.round((count / bus.capacity) * 100));
+                const waste = bus.capacity - count;
+                
+                aiHtml += `
+                    <div class="route-group" style="border-left-color: ${colors[idx % colors.length]};">
+                        <div class="route-title" style="color: ${colors[idx % colors.length]};">🤖 AI Analysis: ${route}${isMerged}</div>
+                        <div><strong>Students:</strong> ${count}</div>
+                        <div><strong>Suggested Bus:</strong> ${assignedBus} (${bus.capacity} seats)</div>
+                        <div><strong>Efficiency:</strong> ${efficiency}% | <strong>Waste:</strong> ${waste} seats</div>
+                        <div style="font-size: 11px; color: #10b981;">✓ Unique bus for this route</div>
+                    </div>
+                `;
+                idx++;
+            }
+            document.getElementById('aiSuggestions').innerHTML = aiHtml;
+        }
+        
+        // Display assigned buses
+        let approvedList = approved.filter(r => r.status === 'Approved');
+        if (approvedList.length === 0) {
+            document.getElementById('assignedBuses').innerHTML = '<p style="color: rgba(255,255,255,0.5);">No buses assigned yet</p>';
+        } else {
+            let assignedByRoute = {};
+            approvedList.forEach(req => {
+                if (!assignedByRoute[req.route]) assignedByRoute[req.route] = [];
+                assignedByRoute[req.route].push(req);
+            });
+            
+            let assignedHtml = '';
+            for (let [route, students] of Object.entries(assignedByRoute)) {
+                const mergeInfo = manualMerges.find(m => m.sourceRoute === route);
+                const mergeBadge = mergeInfo ? `<span style="background:#FF9800; font-size:10px; padding:2px 6px; border-radius:4px; margin-left:8px;">🔀 Merged into ${mergeInfo.targetRoute}</span>` : '';
+                
+                assignedHtml += `<div class="route-group">
+                    <div class="route-title">🚌 ${route}${mergeBadge}</div>`;
+                students.forEach(req => {
+                    const assignedBus = req.assignedBus || routeBusMapping[route];
+                    assignedHtml += `
+                        <div class="assigned-bus">
+                            <div><strong>Bus ${assignedBus}</strong> | ${req.shift}</div>
+                            <div>Student: ${req.studentName} (${req.studentId})</div>
+                            <button class="dispatch-btn" onclick="dispatchBus('${req.studentId}')">📤 DISPATCH BUS</button>
+                        </div>
+                    `;
+                });
+                assignedHtml += `</div>`;
+            }
+            document.getElementById('assignedBuses').innerHTML = assignedHtml;
+        }
+    }
+    
+    window.approveRequest = function(studentId) {
+        let index = travelRequests.findIndex(r => r.studentId === studentId && r.status === 'Pending');
+        if (index !== -1) {
+            travelRequests[index].status = 'Approved';
+            travelRequests[index].assignedBus = routeBusMapping[travelRequests[index].route];
+            saveToLocalStorage();
+            refreshDashboard();
+            showToast(`✅ ${travelRequests[index].studentName} approved! Bus ${travelRequests[index].assignedBus} assigned.`, 'success');
+        }
+    };
+   //show merge pannel with the source route  
+    function showMergePanel(sourceRoute) {
+        const existingPanel = document.getElementById('mergePanel');
+        if (existingPanel) existingPanel.remove();
+        
+        const sourceStudents = travelRequests.filter(r => r.route === sourceRoute && r.status === 'Pending');
+        
+        if (sourceStudents.length === 0) {
+            showToast(`No pending students on ${sourceRoute} to merge`, 'error');
+            return;
+        }
+        
+        const otherRoutes = [...new Set(travelRequests.filter(r => r.route !== sourceRoute).map(r => r.route))];
+        
+        if (otherRoutes.length === 0) {
+            showToast(`No other routes available to merge into`, 'error');
+            return;
+        }
+        
+        const panel = document.createElement('div');
+        panel.id = 'mergePanel';
+        panel.className = 'merge-panel';
+        panel.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <strong style="font-size: 16px;">🔀 Merge ${sourceStudents.length} student(s) from ${sourceRoute}</strong>
+                    <p style="margin: 5px 0; font-size: 12px;">Select target route to merge into:</p>
+                </div>
+                <div>
+                    <select id="targetRouteSelect" style="padding: 8px; border-radius: 6px; background: rgba(0,0,0,0.5); color: white; border: 1px solid rgba(255,255,255,0.3); margin-right: 10px;">
+                        <option value="">Select target route...</option>
+                        ${otherRoutes.map(route => `<option value="${route}">${route}</option>`).join('')}
+                    </select>
+                    <button id="confirmMergeBtn" style="padding: 8px 16px; background: #FF5722; border: none; border-radius: 6px; color: white; cursor: pointer;">✅ Confirm Merge</button>
+                    <button id="cancelMergeBtn" style="padding: 8px 16px; background: rgba(255,255,255,0.2); border: none; border-radius: 6px; color: white; cursor: pointer; margin-left: 8px;">✖ Cancel</button>
+                </div>
+            </div>
+            <div style="margin-top: 12px;">
+                <strong>Students to merge:</strong>
+                ${sourceStudents.map(s => `<span style="background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 20px; margin: 5px; display: inline-block;">${s.studentName}</span>`).join('')}
+            </div>
+        `;
+        
+        const aiCard = document.querySelector('#aiSuggestions')?.closest('.card');
+        if (aiCard && aiCard.parentNode) {
+            aiCard.parentNode.insertBefore(panel, aiCard.nextSibling);
+        }
+        
+        document.getElementById('confirmMergeBtn')?.addEventListener('click', () => {
+            const targetRoute = document.getElementById('targetRouteSelect').value;
+            if (!targetRoute) {
+                showToast('Please select a target route', 'error');
+                return;
+            }
+            
+            const targetBus = routeBusMapping[targetRoute];
+            
+            sourceStudents.forEach(student => {
+                const idx = travelRequests.findIndex(r => r.studentId === student.studentId);
+                if (idx !== -1) {
+                    travelRequests[idx].status = 'Approved';
+                    travelRequests[idx].assignedBus = targetBus;
+                    travelRequests[idx].mergedFrom = sourceRoute;
+                    travelRequests[idx].mergedInto = targetRoute;
+                }
+            });
+            
+            manualMerges.push({
+                sourceRoute: sourceRoute,
+                targetRoute: targetRoute,
+                targetBus: targetBus,
+                studentCount: sourceStudents.length,
+                studentNames: sourceStudents.map(s => s.studentName),
+                timestamp: new Date().toISOString()
+            });
+            
+            saveToLocalStorage();
+            panel.remove();
+            refreshDashboard();
+            showToast(`✅ Merged ${sourceStudents.length} students from ${sourceRoute} into ${targetRoute}! They will board Bus ${targetBus} at ${targetRoute} stop.`, 'success');
+        });
+        
+        document.getElementById('cancelMergeBtn')?.addEventListener('click', () => {
+            panel.remove();
+        });
+    }
+    
+    window.dispatchBus = function(studentId) {
+        let index = travelRequests.findIndex(r => r.studentId === studentId);
+        if (index !== -1 && travelRequests[index].status === 'Approved') {
+            travelRequests[index].status = 'Dispatched';
+            
+            let driverBoardingList = JSON.parse(localStorage.getItem('driverBoardingLists') || '[]');
+            const student = travelRequests[index];
+            
+            const targetDriverRoute = student.mergedInto || student.route;
+            
+            driverBoardingList.push({
+                studentId: student.studentId,
+                studentName: student.studentName,
+                originalRoute: student.route,
+                displayRoute: student.mergedInto ? `${student.route} → ${student.mergedInto}` : student.route,
+                assignedBus: student.assignedBus,
+                shift: student.shift,
+                isMerged: !!student.mergedInto,
+                mergedFromRoute: student.mergedFrom,
+                mergedIntoRoute: student.mergedInto,
+                assignedDriver: targetDriverRoute,
+                timestamp: new Date().toISOString()
+            });
+            
+            localStorage.setItem('driverBoardingLists', JSON.stringify(driverBoardingList));
+            saveToLocalStorage();
+            refreshDashboard();
+            
+            if (student.mergedInto) {
+                showToast(`✅ ${student.studentName} dispatched to ${student.mergedInto} driver!`, 'success');
+            } else {
+                showToast(`✅ ${student.studentName} dispatched!`, 'success');
+            }
+        }
+    };
+    
+    // Event delegation for merge buttons
+    document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('merge-btn')) {
+            const route = e.target.getAttribute('data-route');
+            showMergePanel(route);
+        }
+    });
+    
+    // Reset button  clear all the previous data 
+    document.getElementById('resetDayBtn').addEventListener('click', resetDay);
+    
+    document.getElementById('dispatchAllBtn').addEventListener('click', () => {
+        let approvedCount = 0;
+        let mergedCount = 0;
+        
+        travelRequests.forEach(req => {
+            if (req.status === 'Approved') {
+                req.status = 'Dispatched';
+                approvedCount++;
+                if (req.mergedInto) mergedCount++;
+                
+                let driverBoardingList = JSON.parse(localStorage.getItem('driverBoardingLists') || '[]');
+                const targetDriverRoute = req.mergedInto || req.route;
+                driverBoardingList.push({
+                    studentId: req.studentId,
+                    studentName: req.studentName,
+                    originalRoute: req.route,
+                    displayRoute: req.mergedInto ? `${req.route} → ${req.mergedInto}` : req.route,
+                    assignedBus: req.assignedBus,
+                    shift: req.shift,
+                    isMerged: !!req.mergedInto,
+                    mergedFromRoute: req.mergedFrom,
+                    mergedIntoRoute: req.mergedInto,
+                    assignedDriver: targetDriverRoute,
+                    timestamp: new Date().toISOString()
+                });
+                localStorage.setItem('driverBoardingLists', JSON.stringify(driverBoardingList));
+            }
+        });
+        
+        saveToLocalStorage();
+        refreshDashboard();
+        showToast(`✅ ${approvedCount} buses dispatched! ${mergedCount} merged students included.`, 'success');
+    });
+    
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+        window.location.href = 'index.html';
+    });
+    
+    // Initial load
+    refreshDashboard();
+    </script>
+</body>
+</html>
